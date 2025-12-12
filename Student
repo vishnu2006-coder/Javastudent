@@ -1,0 +1,163 @@
+import java.io.*;
+import java.util.*;
+
+// Student class
+class Student {
+    private int rollNo;
+    private String name;
+    private int age;
+
+    public Student(int rollNo, String name, int age) {
+        this.rollNo = rollNo;
+        this.name = name;
+        this.age = age;
+    }
+
+    public int getRollNo() {
+        return rollNo;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    @Override
+    public String toString() {
+        return "Roll No: " + rollNo + ", Name: " + name + ", Age: " + age;
+    }
+}
+
+public class StudentManagementSystem {
+    private static final String FILE_NAME = "students.txt";
+    private static ArrayList<Student> students = new ArrayList<>();
+    private static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        loadStudentsFromFile();
+
+        int choice;
+        do {
+            System.out.println("\n--- Student Management System ---");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Search Student");
+            System.out.println("4. Delete Student");
+            System.out.println("5. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    addStudent();
+                    break;
+                case 2:
+                    viewStudents();
+                    break;
+                case 3:
+                    searchStudent();
+                    break;
+                case 4:
+                    deleteStudent();
+                    break;
+                case 5:
+                    saveStudentsToFile();
+                    System.out.println("Exiting... Data saved successfully!");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 5);
+    }
+
+    // Add new student
+    private static void addStudent() {
+        System.out.print("Enter Roll No: ");
+        int rollNo = sc.nextInt();
+        sc.nextLine(); // consume newline
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Age: ");
+        int age = sc.nextInt();
+
+        students.add(new Student(rollNo, name, age));
+        System.out.println("Student added successfully!");
+    }
+
+    // View all students
+    private static void viewStudents() {
+        if (students.isEmpty()) {
+            System.out.println("No students found.");
+            return;
+        }
+        System.out.println("\n--- Student List ---");
+        for (Student s : students) {
+            System.out.println(s);
+        }
+    }
+
+    // Search student by roll number
+    private static void searchStudent() {
+        System.out.print("Enter Roll No to search: ");
+        int rollNo = sc.nextInt();
+
+        for (Student s : students) {
+            if (s.getRollNo() == rollNo) {
+                System.out.println("Student found: " + s);
+                return;
+            }
+        }
+        System.out.println("Student not found!");
+    }
+
+    // Delete student by roll number
+    private static void deleteStudent() {
+        System.out.print("Enter Roll No to delete: ");
+        int rollNo = sc.nextInt();
+
+        Iterator<Student> iterator = students.iterator();
+        while (iterator.hasNext()) {
+            Student s = iterator.next();
+            if (s.getRollNo() == rollNo) {
+                iterator.remove();
+                System.out.println("Student deleted successfully!");
+                return;
+            }
+        }
+        System.out.println("Student not found!");
+    }
+
+    // Save student data to file
+    private static void saveStudentsToFile() {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_NAME))) {
+            for (Student s : students) {
+                writer.write(s.getRollNo() + "," + s.getName() + "," + s.getAge());
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving data: " + e.getMessage());
+        }
+    }
+
+    // Load student data from file
+    private static void loadStudentsFromFile() {
+        File file = new File(FILE_NAME);
+        if (!file.exists()) return;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(FILE_NAME))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] data = line.split(",");
+                int rollNo = Integer.parseInt(data[0]);
+                String name = data[1];
+                int age = Integer.parseInt(data[2]);
+                students.add(new Student(rollNo, name, age));
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading data: " + e.getMessage());
+        }
+    }
+}
